@@ -124,9 +124,9 @@ def _plot_combo(ax, combo):
     ax.axhline(thres, color="k", linewidth=FP.LW_REFERENCE)
     ax.set_xlim(0, max(7.5, float(xa.max()) * 1.05))
     ax.set_ylim(0, max(4.5, float(xb.max()) * 1.05))
-    ax.set_xlabel(f"{_short_rec(combo['rec_a'])} ({combo['freq_a']:.4g} Hz) NFC",
+    ax.set_xlabel(f"{_short_rec(combo['rec_a'])} ({combo['freq_a']:.4g} Hz) NFR",
                   fontsize=FP.FS_LEGEND - 1)
-    ax.set_ylabel(f"{_short_rec(combo['rec_b'])} ({combo['freq_b']:.4g} Hz) NFC",
+    ax.set_ylabel(f"{_short_rec(combo['rec_b'])} ({combo['freq_b']:.4g} Hz) NFR",
                   fontsize=FP.FS_LEGEND - 1)
     ax.legend(fontsize=FP.FS_LEGEND, loc="upper right")
     ax.spines["top"].set_visible(False)

@@ -139,7 +139,7 @@ def _hist_pdf_panel(ax, NFC, Q, title):
         ax.plot(XX, YYc, color="tab:orange", linewidth=1, linestyle="--", label="corrected null")
     ax.set_xlim(0, 9)
     ax.set_title(title, fontsize=FP.FS_TITLE)
-    ax.set_xlabel("NFC", fontsize=FP.FS_LEGEND)
+    ax.set_xlabel("NFR", fontsize=FP.FS_LEGEND)
     ax.set_ylabel("PDF", fontsize=FP.FS_LEGEND)
     ax.tick_params(labelsize=FP.FS_LEGEND)
     ax.spines["top"].set_visible(False)

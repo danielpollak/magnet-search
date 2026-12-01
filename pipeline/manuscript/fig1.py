@@ -687,8 +687,8 @@ def plot_fig1_composite(modulation_df, fourier_df, group_df, unit_df, out_dir: P
 
     # Cited in the Fig 1 caption via \importnumber (see tex_numbers.py).
     tex_numbers.write_numbers("fig1", {
-        "nfc_exemplar_mag": f"{exemplar_NFC:.2f}",
-        "nfc_exemplar_vis": f"{exemplar_NFC_vis:.2f}",
+        "NFR_exemplar_mag": f"{exemplar_NFC:.2f}",
+        "NFR_exemplar_vis": f"{exemplar_NFC_vis:.2f}",
         "n_neurons_fig1_mag": len(mag_NFC),
         "n_neurons_fig1_vis": len(vis_NFC),
     })

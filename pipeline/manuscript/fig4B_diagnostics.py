@@ -313,7 +313,7 @@ def _draw_panel(fig, ax, df, top_df, col, xlabel, logx, nfc_99, color_by,
     # the limits aren't final at draw time, which would leave a short stub.
     ax.axhline(nfc_99, color="grey")
     ax.set_xlabel(xlabel)
-    ax.set_ylabel("NFC")
+    ax.set_ylabel("NFR")
 
 
 def plot_page(df, top_df, nfc_99, bin_s, color_by, color_label, log_color, subtitle):
@@ -342,7 +342,7 @@ def plot_page(df, top_df, nfc_99, bin_s, color_by, color_label, log_color, subti
 
     fig.suptitle(f"Fig4B banding diagnostics, A={MOD_LEVEL} modulation only -- {subtitle}\n"
                  f"({len(top_df)} top-decile-sensitivity units outlined in black; "
-                 f"grey line = 99th percentile of the null NFC)",
+                 f"grey line = 99th percentile of the null NFR)",
                  fontsize=FP.FS_TITLE)
     fig.tight_layout(rect=[0, 0, 1, 0.94])
     return fig
@@ -410,10 +410,10 @@ def plot_split_page(df, top_df, nfc_99):
     axes[0].set_xlim(df[col].min() * 0.7, df[col].max() * 1.4)
     fig.colorbar(ScalarMappable(norm=norm, cmap=_cmap()), ax=axes, label=color_label)
 
-    fig.suptitle(f"NFC vs spike count by recording duration, A={MOD_LEVEL} modulation "
+    fig.suptitle(f"NFR vs spike count by recording duration, A={MOD_LEVEL} modulation "
                  f"(shortest top, longest bottom; independent y scales)\n"
                  f"({len(top_df)} top-decile-sensitivity units outlined in black; "
-                 f"grey line = 99th percentile of the null NFC)",
+                 f"grey line = 99th percentile of the null NFR)",
                  fontsize=FP.FS_TITLE)
     return fig
 
