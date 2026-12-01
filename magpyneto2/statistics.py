@@ -1463,7 +1463,7 @@ def draw_hist(NFC, ax, xlim=12.5, title=False, inset=True, invert=False, eps=Non
         ax.legend(fontsize=legend_fontsize)
 
     # Tidy x and y labels
-    ax.set_xlabel("NFC")
+    ax.set_xlabel("NFR")
     ax.set_ylabel("PDF")
     ax.spines['right'].set_visible(False)
     ax.spines['top'].set_visible(False)
@@ -2063,8 +2063,8 @@ def plot_combo_scatterplot(subdf:pd.DataFrame, ax:plt.Axes.axes,
         all_f1.extend(f1_arr)
         all_f2.extend(f2_arr)
 
-    ax.set_xlabel("Suspect NFC")
-    ax.set_ylabel("Other trial NFC")
+    ax.set_xlabel("Suspect NFR")
+    ax.set_ylabel("Other trial NFR")
     ax.set_xlim((0, xlim))
     ax.set_ylim((0, ylim))
     ax.set_yticks(ax.get_xticks())

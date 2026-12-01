@@ -516,7 +516,7 @@ def main():
     with PdfPages(supp_path) as pdf:
         for buckets, suptitle in (
                 ("waves", "Each neuron's 1st, 2nd, ... recording as a separate bucket"),
-                ("pooled_modality", "Every recording of every neuron pooled (each NFC an independent sample)")):
+                ("pooled_modality", "Every recording of every neuron pooled (each NFR an independent sample)")):
             fig = plot_fig3(all_fourier_df, out_dir, out_name=None, suptitle=suptitle, buckets=buckets)
             pdf.savefig(fig, bbox_inches="tight", dpi=FP.DPI)
             plt.close(fig)

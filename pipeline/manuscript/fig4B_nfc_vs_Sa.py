@@ -274,7 +274,7 @@ def _scatter_panel(ax, df, hue, palette, title, ratio_med, nfc_99, legend_title,
     # cannot silently draw a straight dash in place of this curve.
     xs = np.geomspace(pos["Sa"].min(), pos["Sa"].max(), 256)
     ax.plot(xs, ratio_med * xs, "--", color="black", linewidth=1,
-            label=f"NFC = {ratio_med:.0f} (S a)")
+            label=f"NFR = {ratio_med:.0f} (S a)")
     ax.axhline(nfc_99, color="grey", linewidth=1)
     scale = "log" if logscale else "linear"
     ax.set_xscale(scale)
@@ -287,7 +287,7 @@ def _scatter_panel(ax, df, hue, palette, title, ratio_med, nfc_99, legend_title,
         ax.set_xlim(0, axis_max)
         ax.set_ylim(0, axis_max)
     ax.set_xlabel(r"$S \cdot a$  (sensitivity $\times$ modulation)")
-    ax.set_ylabel("NFC")
+    ax.set_ylabel("NFR")
     ax.set_title(title, fontsize=FP.FS_TITLE)
     ax.legend(fontsize=FP.FS_LEGEND, title=legend_title,
               title_fontsize=FP.FS_LEGEND, loc="upper left", markerscale=2)
@@ -307,7 +307,7 @@ def _residual_panel(ax, df, ratio_med, logscale=True):
     ax.set_xscale(scale)
     ax.set_yscale(scale)
     ax.set_xlabel(r"$S$  (baseline sensitivity)")
-    ax.set_ylabel(r"NFC / ($S \cdot a$)")
+    ax.set_ylabel(r"NFR / ($S \cdot a$)")
     ax.set_title("Residual dependence on S (flat = full collapse;\n"
                  "low-S rise is the null floor, not a real trend)",
                  fontsize=FP.FS_TITLE)
@@ -360,7 +360,7 @@ def _nfc_vs_Sa_page(df, ratio_med, nfc_99, logscale=True, axis_max=None):
         f"({len(df['id'].unique())} pigeon-HP units, "
         f"{df['mod'].nunique()} amplitudes) -- "
         f"{'log-log' if logscale else 'LINEAR'} axes{crop_note}\n"
-        f"grey line = 99th percentile of the null NFC; grey band = the a=0 IQR",
+        f"grey line = 99th percentile of the null NFR; grey band = the a=0 IQR",
         fontsize=FP.FS_TITLE)
     fig.tight_layout(rect=[0, 0, 1, 0.93])
     return fig
