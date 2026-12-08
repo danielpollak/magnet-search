@@ -54,8 +54,11 @@ MAPPING = {
     # (split by occurrence) was cut 2026-10-30.
     "supplement/Fig3S2_all_recordings.pdf": "supplementary/Fig3S2_all_recordings.pdf",
     "diagnostic/Fig3S3_reproducibility.pdf": "supplementary/Fig3S3_reproducibility.pdf",
+    "supplement/Fig3S_species_and_region.pdf": "supplementary/Fig3S_species_and_region.pdf",
     "diagnostic/Fig3S4_bucketings.pdf": "supplementary/Fig3S4_bucketings.pdf",
     "appendix/Fig_1_3.pdf": "appendix/Fig_1_3.pdf",
+    "appendix/pc_rice_comparison.pdf": "appendix/pc_rice_comparison.pdf",  # appendix_pc_rice.py
+    "appendix/NFR_null_calibration.pdf": "appendix/NFR_null_calibration.pdf",  # fig11.py
 }
 
 
