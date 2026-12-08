@@ -1,0 +1,15 @@
+recording idx,time modified,steady state and deemed good quality,Recording dir name,allen common average referencing complete,MM code ran,comment,magnet position,stimulution frequency (Hz),task type,ap.bin file size (~ gb),date sorted,stimulus full path on yuwei twr
+1,7:06,No,settling_g0,,,,na,na,settling,15,200913,
+2,7:29,Yes,magneto_settled_10min_FG085_g0,TRUE,,contains weird high freq noise signal,right (see photo),3,steady state magneto,9,na,
+3,7:43,Yes,magneto_settled_maget1_g0,TRUE,,sorted 201201,right,3,steady state magneto,9,na,/media/matthew/Data2/ephys/a_data/200828_finch_magneto/0_raw_dats/steady_state_magneto_stim_recordings/3_magneto_settled_maget1_g0/magneto_settled_maget1_g0_t0.nidq
+4,7:52,No,magneto_settled_maget2_left_5hz_onset_g0,,,sorted 201125,left,5,onset magneto,2.5,na,
+5,7:53,No,magneto_settled_maget2_left_onset_redo_g0,,,sorted 201201,left,5,onset magneto,1.5,na,
+6,7:54,No,magneto_settled_maget2_left_g0,TRUE,,sorted 201119 (noise present in many units),left,super high / messed up / weird,steady state magneto,8,201119,
+7,8:07,No,magneto_settled_maget1_right_5hz_onset_g0,,,,right,5,onset magneto,3,na,
+8,8:11,No,magneto_settled_maget1_right_5hz_g0,TRUE,,ignore this file,right,5,steady state magneto,0.8,200904,
+9,8:15,Yes,magneto_settled_maget1_right_5hz_g1,TRUE,,sorted 201125 noisy,right,5,steady state magneto,7,na,/media/matthew/Data2/ephys/a_data/200828_finch_magneto/0_raw_dats/steady_state_magneto_stim_recordings/9_magneto_settled_maget1_right_5hz_g1/magneto_settled_maget1_right_5hz_g1_t0.nidq
+10,8:22,No,magneto_settled_maget2_left_onset_g0,,,,left,5?,onset magneto,1.5,na,
+11,8:24,Yes,magneto_settled_maget2_left_5hz_g0,TRUE,,sorted 200904 BEST QUALITY YET,left,5,steady state magneto,7.5,200904,/media/matthew/Data2/ephys/a_data/200828_finch_magneto/0_raw_dats/steady_state_magneto_stim_recordings/11_magneto_settled_maget2_left_5hz_g0/magneto_settled_maget2_left_5hz_g0_t0.nidq
+12,8:33,No,180bmp_metronome_g0,,,201119 resort this (may have overwritten the original correct files),na,3,metronome click,3,201117,
+13,8:37,No,magneto_5hz_leftMagnet_onset_g0,,,BEST SPIKES,left,5,onset magneto,2.5,na,
+14,8:40,Yes,magneto_fg085_5hz_leftMagnet_g0,TRUE,,spikes are flat or just needs the keyboard shortcut?,left,5,steady state magneto,7,resorted 201201,/media/matthew/Data2/ephys/a_data/200828_finch_magneto/0_raw_dats/steady_state_magneto_stim_recordings/14_magneto_fg085_5hz_leftMagnet_g0/magneto_fg085_5hz_leftMagnet_g0_t0.nidq
