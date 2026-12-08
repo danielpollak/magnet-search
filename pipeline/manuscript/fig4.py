@@ -388,6 +388,10 @@ N_REPEATS          = 10  # independent random-pool draws averaged per (participa
 # dotted contour), and the amplitudes at which the manuscript quotes the
 # participation needed to reach it (exported to numbers.tex, see main).
 DETECTION_RESPONDERS = 10
+# Panel C's contours (2026-11-23): responder count -> line style. The
+# detection criterion (dotted) plus a looser 3-responder level (dashed).
+# Only DETECTION_RESPONDERS feeds the numbers quoted in the Results.
+RESPONDER_CONTOURS = {DETECTION_RESPONDERS: "dotted", 3: "dashed"}
 QUOTED_AMPLITUDES = (0.05, 0.10, 0.20)
 # Pseudopopulation-era panel B threshold (Hz); only fig4B_diagnostics.py's
 # and fig4B_nfc_vs_Sa.py's pseudopopulation views still use it.
@@ -1075,7 +1079,7 @@ def detection_participation(resp_df, amplitude, level=DETECTION_RESPONDERS):
     return float(p[i - 1] + (level - n[i - 1]) / (n[i] - n[i - 1]) * (p[i] - p[i - 1]))
 
 
-def detection_numbers(pops):
+def detection_numbers(pops, level=DETECTION_RESPONDERS):
     """The panel C-F numbers quoted in the Results, for numbers.tex. `pops`
     is [(name, resp_df, n_units)], names all/pigeon/hp/top (panels C-F).
     Per population: its size (`n_units_fig4_<name>`) and, at each
@@ -1083,17 +1087,22 @@ def detection_numbers(pops):
     units that must be modulated to reach DETECTION_RESPONDERS responders
     (`pct_detect_<name>_A05`, `n_detect_<name>_A20`; "never" if the column
     never gets there). Also the top decile's floor: DETECTION_RESPONDERS as a
-    percentage of it (`pct_detect_top_floor`)."""
+    percentage of it (`pct_detect_top_floor`).
+    level: the responder count to reach. Any level other than
+    DETECTION_RESPONDERS gets an `_r<level>` suffix on every name except
+    n_units_fig4_* (`pct_detect_all_A10_r3`, 2026-11-23), so the
+    10-responder numbers keep their names."""
+    sfx = "" if level == DETECTION_RESPONDERS else f"_r{level:g}"
     numbers = {}
     for name, df, n in pops:
         numbers[f"n_units_fig4_{name}"] = n
         for a in QUOTED_AMPLITUDES:
-            frac = detection_participation(df, a)
+            frac = detection_participation(df, a, level=level)
             tag = f"A{round(100 * a):02d}"
-            numbers[f"pct_detect_{name}_{tag}"] = "never" if np.isnan(frac) else f"{100 * frac:.0f}"
-            numbers[f"n_detect_{name}_{tag}"] = "never" if np.isnan(frac) else int(round(frac * n))
+            numbers[f"pct_detect_{name}_{tag}{sfx}"] = "never" if np.isnan(frac) else f"{100 * frac:.0f}"
+            numbers[f"n_detect_{name}_{tag}{sfx}"] = "never" if np.isnan(frac) else int(round(frac * n))
         if name == "top":
-            numbers["pct_detect_top_floor"] = f"{100 * DETECTION_RESPONDERS / n:.0f}"
+            numbers[f"pct_detect_top_floor{sfx}"] = f"{100 * level / n:.0f}"
     return numbers
 
 
@@ -1462,7 +1471,8 @@ DEFAULT_COLOR_SCALE = "log200"  # chosen 2026-11-18: one 1-200 log scale shared 
 
 def plot_fig4(fig4b_df, quads, spks, FOURIER_Q,
               out_dir: Path, rec_boundaries_s=None, out_name="Fig4.pdf", pdf=None,
-              keys=None, color_scale=DEFAULT_COLOR_SCALE, cmap_name=HEAT_CMAP):
+              keys=None, color_scale=DEFAULT_COLOR_SCALE, cmap_name=HEAT_CMAP,
+              fig4b_x="count", fig4b_ylim=None):
     example_spk = spks[example_unit_index(spks, keys=keys)]
 
     font = {"family": FP.FONT_FAMILY, "size": FP.FS_BODY_XL}
@@ -1528,7 +1538,7 @@ def plot_fig4(fig4b_df, quads, spks, FOURIER_Q,
     # Top band. width_ratios tilt toward A; wspace is wider than the bottom
     # band's because this gap has to keep panel A's rightmost PSTH twin axis
     # (its "PSTH (Hz)" label and tick labels, which sit on the axis's RIGHT
-    # side) clear of B's "NFC" -- without the extra room the two y-labels
+    # side) clear of B's "NFR" -- without the extra room the two y-labels
     # end up collinear. Both are fixed point sizes that don't shrink with
     # the figure, so the room has to be taken from B's width rather than
     # scaled.
@@ -1599,9 +1609,16 @@ def plot_fig4(fig4b_df, quads, spks, FOURIER_Q,
     # DETECTION_RESPONDERS; "log"/"linear" give each panel its own scale.
     cbar_label = f"Responders (q < {QVALUE_FDR:g})"
 
-    def _style_colorbar(cb, contour_color):
+    def _contour_color(cmap, norm, level):
+        """Black or white, whichever contrasts with the colour the map gives
+        the contour's own level (Spectral_r's pale green-yellow at 10
+        responders hides a white line)."""
+        r, g, b = cmap(norm(level))[:3]
+        return "black" if 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.5 else "white"
+
+    def _style_colorbar(cb, contour_colors):
         """Plain-number log ticks, "0" on the below-scale triangle, and a
-        dotted line at DETECTION_RESPONDERS matching the panels' contour."""
+        line at each RESPONDER_CONTOURS level matching the panels' contours."""
         norm = cb.mappable.norm
         if isinstance(norm, mcolors.LogNorm):
             # Plain numbers (1, 3, 10, ...) rather than 10^0, 10^1, ...; no
@@ -1621,8 +1638,9 @@ def plot_fig4(fig4b_df, quads, spks, FOURIER_Q,
                            xytext=(pad_pt, 0), textcoords="offset points",
                            ha="left", va="center",
                            fontsize=cb.ax.yaxis.get_ticklabels()[0].get_fontsize())
-        cb.ax.axhline(DETECTION_RESPONDERS, color=contour_color, linestyle="dotted",
-                      linewidth=plt.rcParams["lines.linewidth"])
+        for level, style in RESPONDER_CONTOURS.items():
+            cb.ax.axhline(level, color=contour_colors[level], linestyle=style,
+                          linewidth=plt.rcParams["lines.linewidth"])
 
     heat_ims, heat_cbars = [], []
     for i, (ax, (title, members, resp)) in enumerate(zip(heat_axes, quads)):
@@ -1652,21 +1670,20 @@ def plot_fig4(fig4b_df, quads, spks, FOURIER_Q,
             extent=_cell_edges(pivot.columns) + _cell_edges(pivot.index),
         )
         heat_ims.append(im)
-        # Dotted contour in black or white, whichever contrasts with the
-        # colour the map gives the contour's own level (Spectral_r's pale
-        # green-yellow at 10 responders hides a white line).
-        level_rgb = cmap(im.norm(DETECTION_RESPONDERS))[:3]
-        luminance = 0.2126 * level_rgb[0] + 0.7152 * level_rgb[1] + 0.0722 * level_rgb[2]
-        contour_color = "black" if luminance > 0.5 else "white"
-        ax.contour(pivot.columns, pivot.index, pivot.values, levels=[DETECTION_RESPONDERS],
-                   colors=contour_color, linestyles="dotted")
+        # One contour per RESPONDER_CONTOURS level, each in black or white
+        # (see _contour_color).
+        contour_colors = {level: _contour_color(cmap, im.norm, level)
+                          for level in RESPONDER_CONTOURS}
+        for level, style in RESPONDER_CONTOURS.items():
+            ax.contour(pivot.columns, pivot.index, pivot.values, levels=[level],
+                       colors=contour_colors[level], linestyles=style)
         cb_extend = ("min" if color_scale == "log" else
                      "both" if color_scale in LOG_COLOR_VMAX else "neither")
         if not shared_cbar:
             # Colorbar label on the right column only (same quantity throughout).
             heat_cbars.append(fig.colorbar(im, ax=ax, label=cbar_label if i % 2 else None,
                                            extend=cb_extend))
-            _style_colorbar(heat_cbars[-1], contour_color)
+            _style_colorbar(heat_cbars[-1], contour_colors)
         # Shared axes, 0 to 1 with ticks at 1 (the grids stop at 0.99 / 0.98,
         # so the last cell ends half a step short of 1).
         ax.set_xlim(0, 1)
@@ -1699,7 +1716,7 @@ def plot_fig4(fig4b_df, quads, spks, FOURIER_Q,
                             HEAT_CBAR_W_IN / fig_w_in, tr.y1 - br_.y0])
         heat_cbars.append(fig.colorbar(heat_ims[0], cax=cax, label=cbar_label,
                                        extend=cb_extend))
-        _style_colorbar(heat_cbars[-1], contour_color)
+        _style_colorbar(heat_cbars[-1], contour_colors)
 
     # Panel B (2026-11-22): NFC against spike count for Fig 3's pigeon HP
     # neurons, each on the spike train Fig 3 tests it on (compute_fig4b_df).
@@ -1707,9 +1724,15 @@ def plot_fig4(fig4b_df, quads, spks, FOURIER_Q,
     # length (25-139 s), and under modulation the NFC grows with the number
     # of spikes, not the rate. Top-decile neurons (panel C bottom-right's)
     # get a black outline, drawn over the same points.
-    sns.scatterplot(data=fig4b_df, x="spk_count", y="NFC", hue="mod",
+    # fig4b_x="rate" (--fig4b-x rate): firing rate (spike count / recording
+    # length T) on x instead, as the panel was before 2026-11-22.
+    if fig4b_x == "rate":
+        fig4b_df = fig4b_df.assign(FR=fig4b_df["spk_count"] / fig4b_df["T"])
+    x_col, x_label = {"count": ("spk_count", "Spike count"),
+                      "rate": ("FR", "Firing rate (Hz)")}[fig4b_x]
+    sns.scatterplot(data=fig4b_df, x=x_col, y="NFC", hue="mod",
                     palette=PALETTE_FIG4B, s=5, linewidth=0, alpha=FP.ALPHA_SCATTER, ax=ax_scatter)
-    sns.scatterplot(data=fig4b_df[fig4b_df["top"]], x="spk_count", y="NFC", hue="mod",
+    sns.scatterplot(data=fig4b_df[fig4b_df["top"]], x=x_col, y="NFC", hue="mod",
                     palette=PALETTE_FIG4B, s=5, linewidth=0.6, edgecolor="black",
                     alpha=FP.ALPHA_SCATTER, ax=ax_scatter, legend=False)
     handles, labels = ax_scatter.get_legend_handles_labels()
@@ -1725,12 +1748,32 @@ def plot_fig4(fig4b_df, quads, spks, FOURIER_Q,
     # eps-corrected null; their 99th percentiles span only ~3.05-3.12, so one
     # line at the median stands for all of them.
     ax_scatter.hlines(np.median(fig4b_df["null99"]), *ax_scatter.get_xlim(), color="grey")
-    ax_scatter.set_ylabel("NFC")
+    ax_scatter.set_ylabel("NFR")
     ax_scatter.set_xscale("log")
-    ax_scatter.set_xlabel("Spike count")
+    ax_scatter.set_xlabel(x_label)
     # Clip the top of the y axis rather than let the A=0.6 tail set it (a few
     # points exceed NFC_YLIM_TOP); only the view is limited, nothing is dropped.
-    ax_scatter.set_ylim(top=NFC_YLIM_TOP)
+    # fig4b_ylim (--fig4b-ylim, 2026-11-22) lowers the cap to show the bulk
+    # of the cloud. Every point above the cap is drawn as an upward arrow at
+    # its x, above the axis, in its amplitude's colour: one row of arrows per
+    # amplitude (lowest amplitude nearest the axis), so the colours don't
+    # hide each other where neurons of both amplitudes are off the chart.
+    # Each arrow runs from xy (the axis top at its x, pulled y0 points up by
+    # shrinkB) to its head ARROW_PT above that.
+    ylim_top = NFC_YLIM_TOP if fig4b_ylim is None else fig4b_ylim
+    ax_scatter.set_ylim(top=ylim_top)
+    above = fig4b_df[fig4b_df["NFC"] > ylim_top]
+    mod_colors = dict(zip(AMPLITUDES_FIG4B, sns.color_palette(PALETTE_FIG4B, len(AMPLITUDES_FIG4B))))
+    ROW_PT, ARROW_PT, GAP_PT = 9.0, 7.0, 2.0  # row pitch, arrow length, gap above the axis
+    for row, (A, grp) in enumerate(sorted(above.groupby("mod"))):
+        y0 = GAP_PT + row * ROW_PT
+        for x in grp[x_col]:
+            ax_scatter.annotate(
+                "", xy=(x, 1), xycoords=("data", "axes fraction"),
+                xytext=(0, y0 + ARROW_PT), textcoords="offset points",
+                arrowprops=dict(arrowstyle="<|-", color=mod_colors[A], lw=0.8,
+                                shrinkA=0, shrinkB=y0, mutation_scale=6),
+                annotation_clip=False)
 
     # Panel letters sit just outside each panel's top-left corner, INCLUDING
     # its decorations: right of the letter is the y-label/tick labels, below
@@ -1837,6 +1880,12 @@ def main():
                         help="Panels C-F colour axis: log = 1 to each panel's max, "
                              "linear = 0 to max, log100/log200 = 1-100/1-200 in every panel (default log200); anything but "
                              "the default adds _<scale> to the output name")
+    parser.add_argument("--fig4b-ylim", type=float, default=None,
+                        help=f"Panel B y-axis cap (default {NFC_YLIM_TOP}); points above it are "
+                             "drawn as upward arrows. Adds _ylim<N> to the output name")
+    parser.add_argument("--fig4b-x", choices=("count", "rate"), default="count",
+                        help="Panel B x axis: spike count (default) or firing rate "
+                             "(spike count / recording length); rate adds _fr to the output name")
     args = parser.parse_args([] if in_notebook else None)
 
     out_dir = Path(args.out_dir)
@@ -1874,16 +1923,22 @@ def main():
                                             for a in QUOTED_AMPLITUDES))
     # Cited in the Results via importnumber (see tex_numbers.py).
     tex_numbers.write_numbers("fig4", {
-        **detection_numbers([(name, resp, len(members)) for name, (_, members, resp)
-                             in zip(("all", "pigeon", "hp", "top"), quads)]),
+        # One set of detection numbers per contour level (10 keeps the
+        # unsuffixed names, 3 gets "_r3"; see detection_numbers).
+        **{k: v for level in RESPONDER_CONTOURS
+           for k, v in detection_numbers([(name, resp, len(members)) for name, (_, members, resp)
+                                          in zip(("all", "pigeon", "hp", "top"), quads)],
+                                         level=level).items()},
         **spike_count_sensitivity_numbers(fig4b_df)})
 
     if not args.rec_boundaries and not args.panel_a_unit:
         plot_fig4(fig4b_df, quads, spks,
                   FOURIER_Q, out_dir, keys=keys, color_scale=args.color_scale,
-                  cmap_name=args.cmap,
+                  cmap_name=args.cmap, fig4b_x=args.fig4b_x, fig4b_ylim=args.fig4b_ylim,
                   out_name="Fig4" + ("" if args.color_scale == DEFAULT_COLOR_SCALE else f"_{args.color_scale}")
-                  + ("" if args.cmap == HEAT_CMAP else f"_{args.cmap}") + ".pdf")
+                  + ("" if args.cmap == HEAT_CMAP else f"_{args.cmap}")
+                  + ("" if args.fig4b_x == "count" else "_fr")
+                  + ("" if args.fig4b_ylim is None else f"_ylim{args.fig4b_ylim:g}") + ".pdf")
         return
 
     # --rec-boundaries: the marks belong to whichever SITE the unit being
